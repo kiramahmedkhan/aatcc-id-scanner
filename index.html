@@ -301,7 +301,6 @@
         <h2 id="memberName" class="member-name"></h2>
         <dl class="member-fields">
           <div class="member-field"><dt>Membership ID</dt><dd id="memberId"></dd></div>
-          <div class="member-field"><dt>Joined on</dt><dd id="memberJoined"></dd></div>
           <div class="member-field"><dt>Status</dt><dd id="memberStatus" class="present">Present</dd></div>
         </dl>
         <button id="doneButton" class="button done" type="button">Done</button>
@@ -509,7 +508,6 @@
           .then(function (member) {
             document.getElementById('memberName').textContent = member.name;
             document.getElementById('memberId').textContent = member.membershipId;
-            document.getElementById('memberJoined').textContent = member.joinedOn;
             document.getElementById('memberStatus').textContent = member.status;
             document.getElementById('manualId').value = '';
             memberModal.hidden = false;

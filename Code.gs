@@ -129,10 +129,9 @@ function recordScan(token, scannedText) {
       .map(function (value) { return String(value).trim().toLowerCase(); });
     const idColumn = headers.indexOf('membership id') + 1;
     const nameColumn = headers.indexOf('name') + 1;
-    const joinedColumn = headers.indexOf('joined on') + 1;
     const statusColumn = headers.indexOf('status') + 1;
-    if (!idColumn || !nameColumn || !joinedColumn || !statusColumn) {
-      throw new Error('Required headers are Membership ID, Name, Joined on, and Status.');
+    if (!idColumn || !nameColumn || !statusColumn) {
+      throw new Error('Required headers are Membership ID, Name, and Status.');
     }
 
     const rows = sheet.getRange(2, 1, lastRow - 1, lastColumn).getDisplayValues();
@@ -148,7 +147,6 @@ function recordScan(token, scannedText) {
     return {
       membershipId: String(rows[matches[0]][idColumn - 1]).trim(),
       name: String(rows[matches[0]][nameColumn - 1]).trim() || 'Member',
-      joinedOn: String(rows[matches[0]][joinedColumn - 1]).trim() || '—',
       status: 'Present'
     };
   } finally {
