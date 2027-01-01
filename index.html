@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="dark">
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070a08;
+        --panel: #0c120e;
+        --panel-raised: #111a13;
+        --line: rgba(164, 255, 124, .16);
+        --green: #a6ff75;
+        --green-bright: #c0ff8a;
+        --green-muted: #6fbf58;
+        --text: #ecf8e9;
+        --muted: #8a9d8c;
+        --danger: #ff8f8f;
+        --font: Arial, Helvetica, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { min-height: 100%; background: var(--bg); }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        font-family: var(--font);
+        background:
+          radial-gradient(ellipse at 50% -16%, rgba(87, 157, 66, .14), transparent 49%),
+          linear-gradient(rgba(166, 255, 117, .022) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(166, 255, 117, .022) 1px, transparent 1px),
+          var(--bg);
+        background-size: auto, 36px 36px, 36px 36px, auto;
+      }
+
+      button, input { font: inherit; }
+      button { -webkit-tap-highlight-color: transparent; }
+      .shell {
+        width: min(100% - 32px, 1080px);
+        min-height: 100svh;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+      }
+      .topline {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font-size: .7rem;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+      }
+      .brand-mark { display: inline-flex; align-items: center; gap: 9px; }
+      .brand-dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--green); box-shadow: 0 0 13px var(--green);
+      }
+      .secure-label { display: inline-flex; align-items: center; gap: 7px; }
+      .secure-label svg { width: 13px; height: 13px; color: var(--green-muted); }
+      main { flex: 1; display: flex; flex-direction: column; align-items: center; }
+      .hero { width: 100%; text-align: center; padding: 42px 0 28px; }
+      .eyebrow {
+        margin: 0 0 12px;
+        color: var(--green-muted);
+        font-size: .67rem;
+        font-weight: 700;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0;
+        color: var(--green-bright);
+        font-size: clamp(1.05rem, 4.8vw, 2.35rem);
+        line-height: 1.12;
+        letter-spacing: -.045em;
+        white-space: nowrap;
+        text-shadow: 0 0 28px rgba(166, 255, 117, .13);
+      }
+      .subtitle {
+        margin: 10px 0 0;
+        color: #b4c3b3;
+        font-size: clamp(.84rem, 2.2vw, 1rem);
+        letter-spacing: .035em;
+      }
+      .content { width: min(100%, 470px); padding-bottom: 32px; }
+      .panel {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: linear-gradient(150deg, rgba(16, 25, 18, .97), rgba(9, 14, 10, .98));
+        box-shadow: 0 18px 56px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 255, 255, .025);
+      }
+      .panel-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 17px 19px; border-bottom: 1px solid var(--line);
+      }
+      .panel-title { margin: 0; font-size: .82rem; font-weight: 700; letter-spacing: .06em; }
+      .live-pill {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 6px 9px; border: 1px solid rgba(166, 255, 117, .18); border-radius: 99px;
+        color: #b7ed9c; background: rgba(100, 173, 72, .08);
+        font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      }
+      .live-pill::before {
+        content: ''; width: 6px; height: 6px; border-radius: 50%;
+        background: var(--green); box-shadow: 0 0 9px var(--green);
+      }
+      .scanner-area { padding: 18px; }
+      .camera-frame {
+        position: relative; overflow: hidden; width: 100%; aspect-ratio: 1.26 / 1;
+        display: grid; place-items: center;
+        border: 1px solid rgba(166, 255, 117, .17); border-radius: 13px;
+        background: radial-gradient(ellipse at 50% 46%, #101a12, #080c09 72%);
+      }
+      video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .72; }
+      .camera-tint { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(5, 9, 6, .3), rgba(5, 9, 6, .1)); }
+      .scan-target {
+        position: relative; z-index: 1; width: min(58%, 190px); aspect-ratio: 1;
+        border: 1px solid rgba(166, 255, 117, .14); border-radius: 17px;
+        box-shadow: 0 0 0 999px rgba(3, 7, 4, .22), 0 0 38px rgba(166, 255, 117, .055);
+      }
+      .corner { position: absolute; width: 24px; height: 24px; border-color: var(--green); border-style: solid; filter: drop-shadow(0 0 5px rgba(166, 255, 117, .55)); }
+      .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-radius: 15px 0 0; }
+      .corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; border-radius: 0 15px 0 0; }
+      .corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; border-radius: 0 0 0 15px; }
+      .corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-radius: 0 0 15px; }
+      .scan-line {
+        position: absolute; top: 12%; left: 5%; right: 5%; height: 1px;
+        background: linear-gradient(90deg, transparent, var(--green), transparent);
+        box-shadow: 0 0 9px 1px rgba(166, 255, 117, .5);
+        animation: scan 2.6s ease-in-out infinite alternate;
+      }
+      @keyframes scan { from { transform: translateY(0); } to { transform: translateY(115px); } }
+      .camera-hint {
+        position: absolute; z-index: 2; inset: auto 12px 13px;
+        color: rgba(237, 248, 233, .78); text-align: center; font-size: .68rem;
+        text-shadow: 0 1px 4px #000;
+      }
+      .camera-hint.no-camera { inset: 0; display: grid; align-content: center; justify-items: center; padding: 24px; gap: 9px; }
+      .camera-hint.no-camera svg { width: 28px; height: 28px; color: var(--green-muted); }
+      .feedback {
+        min-height: 36px; padding: 12px 3px 0; color: var(--muted);
+        font-size: .76rem; line-height: 1.4; text-align: center;
+      }
+      .feedback.error { color: var(--danger); }
+      .manual { margin-top: 10px; border-top: 1px solid rgba(166, 255, 117, .1); padding-top: 13px; }
+      .manual summary { color: var(--muted); font-size: .71rem; cursor: pointer; text-align: center; }
+      .manual-form { display: flex; gap: 8px; margin-top: 12px; }
+      input {
+        min-width: 0; width: 100%; padding: 12px 13px; border: 1px solid rgba(166, 255, 117, .2);
+        border-radius: 9px; outline: 0; color: var(--text); background: #080d09;
+      }
+      input::placeholder { color: #647267; }
+      input:focus { border-color: var(--green-muted); box-shadow: 0 0 0 3px rgba(166, 255, 117, .07); }
+      .button {
+        display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 9px;
+        padding: 0 16px; border: 1px solid transparent; border-radius: 9px;
+        color: #0b1208; background: var(--green); font-weight: 700; cursor: pointer;
+        transition: transform .15s ease, background .15s ease, opacity .15s ease;
+      }
+      .button:hover { background: var(--green-bright); }
+      .button:active { transform: translateY(1px); }
+      .button:disabled { opacity: .55; cursor: wait; }
+      .button.secondary { color: var(--green-bright); border-color: rgba(166, 255, 117, .2); background: rgba(166, 255, 117, .045); }
+      .button.secondary:hover { background: rgba(166, 255, 117, .1); }
+      .manual-form .button { min-width: 78px; }
+      .login-panel { padding: 22px; }
+      .login-panel .panel-title { font-size: .95rem; }
+      .login-copy { margin: 9px 0 20px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+      .field { display: grid; gap: 7px; margin-top: 14px; }
+      .field label { color: #b7c8b5; font-size: .7rem; font-weight: 700; letter-spacing: .04em; }
+      .login-submit { width: 100%; margin-top: 20px; }
+      .login-message { min-height: 18px; margin: 11px 0 0; color: var(--danger); font-size: .75rem; line-height: 1.4; }
+      .logout-row { display: flex; align-items: center; justify-content: space-between; padding: 0 3px 14px; }
+      .session-text { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .7rem; }
+      .session-check { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px var(--green); }
+      .text-button { padding: 6px 0; border: 0; color: #8ea28d; background: transparent; font-size: .7rem; cursor: pointer; }
+      .text-button:hover { color: var(--green-bright); }
+      footer { padding: 0 0 max(17px, env(safe-area-inset-bottom)); color: #657268; text-align: center; font-size: .63rem; letter-spacing: .025em; }
+      .modal-backdrop {
+        position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px;
+        background: rgba(0, 0, 0, .76); backdrop-filter: blur(8px);
+      }
+      .modal-backdrop[hidden], [hidden] { display: none !important; }
+      .member-card {
+        width: min(100%, 390px); padding: 24px; border: 1px solid rgba(166, 255, 117, .27);
+        border-radius: 17px; background: linear-gradient(150deg, #111a13, #090d0a);
+        box-shadow: 0 25px 90px rgba(0, 0, 0, .65), 0 0 46px rgba(166, 255, 117, .055);
+        animation: card-in .18s ease-out;
+      }
+      @keyframes card-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+      .success-icon {
+        width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 17px;
+        border: 1px solid rgba(166, 255, 117, .25); border-radius: 50%; color: var(--green);
+        background: rgba(166, 255, 117, .08);
+      }
+      .success-icon svg { width: 20px; height: 20px; }
+      .member-name { margin: 0; color: var(--green-bright); font-size: 1.4rem; line-height: 1.2; }
+      .member-fields { display: grid; gap: 0; margin: 19px 0 20px; border-top: 1px solid var(--line); }
+      .member-field { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(166, 255, 117, .09); }
+      .member-field dt { color: var(--muted); font-size: .71rem; }
+      .member-field dd { min-width: 0; margin: 0; color: var(--text); font-size: .79rem; font-weight: 700; overflow-wrap: anywhere; }
+      .present { color: var(--green-bright) !important; }
+      .done { width: 100%; }
+      .scan-error { width: min(100%, 390px); padding: 22px; border: 1px solid rgba(255, 143, 143, .25); border-radius: 15px; background: #11100f; }
+      .scan-error h2 { margin: 0 0 9px; color: #ffb1a9; font-size: 1rem; }
+      .scan-error p { margin: 0 0 19px; color: #b9aaa7; font-size: .8rem; line-height: 1.5; }
+      @media (max-width: 390px) {
+        .shell { width: min(100% - 24px, 1080px); }
+        .hero { padding-top: 34px; }
+        .scanner-area { padding: 13px; }
+        .panel-head { padding: 15px; }
+        .member-card { padding: 20px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topline">
+        <div class="brand-mark"><span class="brand-dot"></span><span>AATCC / ACCESS CONTROL</span></div>
+        <div class="secure-label" aria-label="Secure session">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 7V5a5 5 0 0 1 10 0v2M2 7h12v8H2z" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="10.5" r="1" fill="currentColor"/></svg>
+          <span>SECURE</span>
+        </div>
+      </div>
+
+      <main>
+        <header class="hero">
+          <p class="eyebrow">Member check-in system</p>
+          <h1>AATCC AUST Student Chapter</h1>
+          <p class="subtitle">ID Card Scanner</p>
+        </header>
+
+        <section id="loginView" class="content" aria-labelledby="loginHeading">
+          <div class="panel login-panel">
+            <h2 id="loginHeading" class="panel-title">Admin sign in</h2>
+            <p class="login-copy">Sign in to open the camera and record member attendance.</p>
+            <form id="loginForm" autocomplete="on">
+              <div class="field">
+                <label for="userId">USER ID</label>
+                <input id="userId" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+              </div>
+              <div class="field">
+                <label for="password">PASSWORD</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+              </div>
+              <button id="loginButton" class="button login-submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+              <p id="loginMessage" class="login-message" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </section>
+
+        <section id="scannerView" class="content" aria-label="Member ID scanner" hidden>
+          <div class="logout-row">
+            <span class="session-text"><span class="session-check"></span>Admin session active</span>
+            <button id="logoutButton" class="text-button" type="button">Sign out</button>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Scan membership QR</h2>
+              <span class="live-pill">Live scanner</span>
+            </div>
+            <div class="scanner-area">
+              <div id="cameraFrame" class="camera-frame">
+                <video id="camera" autoplay muted playsinline aria-label="Camera preview"></video>
+                <div class="camera-tint"></div>
+                <div class="scan-target" aria-hidden="true">
+                  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+                  <i class="scan-line"></i>
+                </div>
+                <div id="cameraHint" class="camera-hint">Position the QR code inside the frame</div>
+              </div>
+              <p id="feedback" class="feedback" role="status" aria-live="polite">Camera is starting…</p>
+              <details class="manual">
+                <summary>Enter a Membership ID manually</summary>
+                <form id="manualForm" class="manual-form">
+                  <input id="manualId" aria-label="Membership ID" placeholder="Membership ID" autocomplete="off" spellcheck="false" maxlength="128">
+                  <button class="button secondary" type="submit">Check in</button>
+                </form>
+              </details>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>Attendance is written to the connected member register when a matching ID is scanned.</footer>
+    </div>
+
+    <div id="memberModal" class="modal-backdrop" hidden>
+      <section class="member-card" role="dialog" aria-modal="true" aria-labelledby="memberName">
+        <div class="success-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="m4.5 10.3 3.6 3.5 7.5-7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <p class="eyebrow">Check-in recorded</p>
+        <h2 id="memberName" class="member-name"></h2>
+        <dl class="member-fields">
+          <div class="member-field"><dt>Membership ID</dt><dd id="memberId"></dd></div>
+          <div class="member-field"><dt>Joined on</dt><dd id="memberJoined"></dd></div>
+          <div class="member-field"><dt>Status</dt><dd id="memberStatus" class="present">Present</dd></div>
+        </dl>
+        <button id="doneButton" class="button done" type="button">Done</button>
+      </section>
+    </div>
+
+    <div id="errorModal" class="modal-backdrop" hidden>
+      <section class="scan-error" role="alertdialog" aria-modal="true" aria-labelledby="errorHeading">
+        <h2 id="errorHeading">Member not checked in</h2>
+        <p id="scanErrorMessage"></p>
+        <button id="errorDoneButton" class="button secondary" type="button">Back to scanner</button>
+      </section>
+    </div>
+
+    <script>
+      // Paste the deployed Apps Script web app URL ending in /exec here.
+      const APPS_SCRIPT_URL = '';
+      const loginView = document.getElementById('loginView');
+      const scannerView = document.getElementById('scannerView');
+      const loginForm = document.getElementById('loginForm');
+      const loginButton = document.getElementById('loginButton');
+      const loginMessage = document.getElementById('loginMessage');
+      const camera = document.getElementById('camera');
+      const cameraFrame = document.getElementById('cameraFrame');
+      const cameraHint = document.getElementById('cameraHint');
+      const feedback = document.getElementById('feedback');
+      const memberModal = document.getElementById('memberModal');
+      const errorModal = document.getElementById('errorModal');
+      let sessionToken = '';
+      let mediaStream = null;
+      let detector = null;
+      let animationId = 0;
+      let scanBusy = false;
+      let frameBusy = false;
+      let cameraReady = false;
+
+      function createNonce() {
+        if (crypto.randomUUID) return crypto.randomUUID();
+        const values = crypto.getRandomValues(new Uint8Array(16));
+        return Array.from(values, function (value) { return value.toString(16).padStart(2, '0'); }).join('');
+      }
+
+      function sendRequest(action, values) {
+        return new Promise(function (resolve, reject) {
+          if (!APPS_SCRIPT_URL) {
+            reject(new Error('Connect the Apps Script deployment URL in index.html before signing in.'));
+            return;
+          }
+          const nonce = createNonce();
+          const frame = document.createElement('iframe');
+          const form = document.createElement('form');
+          const payload = Object.assign({}, values, {
+            action: action,
+            nonce: nonce,
+            parentOrigin: window.location.origin
+          });
+          let completed = false;
+          frame.name = 'gas_' + nonce.replace(/-/g, '');
+          frame.setAttribute('aria-hidden', 'true');
+          frame.style.display = 'none';
+          form.method = 'post';
+          form.action = APPS_SCRIPT_URL;
+          form.target = frame.name;
+          form.style.display = 'none';
+          const field = document.createElement('input');
+          field.type = 'hidden';
+          field.name = 'payload';
+          field.value = JSON.stringify(payload);
+          form.appendChild(field);
+
+          function cleanUp() {
+            window.removeEventListener('message', receive);
+            clearTimeout(timeout);
+            form.remove();
+            frame.remove();
+          }
+          function receive(event) {
+            const data = event.data;
+            if (!data || data.nonce !== nonce || completed) return;
+            let trustedGoogleOrigin = event.origin === 'https://script.google.com';
+            try {
+              trustedGoogleOrigin = trustedGoogleOrigin || /(^|\.)googleusercontent\.com$/i.test(new URL(event.origin).hostname);
+            } catch (error) {
+              return;
+            }
+            if (!trustedGoogleOrigin) return;
+            completed = true;
+            cleanUp();
+            if (data.error) reject(new Error(data.error));
+            else resolve(data.result);
+          }
+          const timeout = setTimeout(function () {
+            if (completed) return;
+            completed = true;
+            cleanUp();
+            reject(new Error('The Apps Script service did not respond. Check its deployment URL and access setting.'));
+          }, 45000);
+          window.addEventListener('message', receive);
+          document.body.append(frame, form);
+          form.submit();
+        });
+      }
+
+      loginForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (window.self !== window.top) {
+          loginMessage.textContent = 'Open this scanner directly in a browser tab to sign in.';
+          return;
+        }
+        loginMessage.textContent = '';
+        loginButton.disabled = true;
+        loginButton.textContent = 'Signing in…';
+        const userId = document.getElementById('userId').value;
+        const passwordInput = document.getElementById('password');
+        const password = passwordInput.value;
+        sendRequest('login', { userId: userId, password: password })
+          .then(function (result) {
+            sessionToken = result.token;
+            passwordInput.value = '';
+            loginView.hidden = true;
+            scannerView.hidden = false;
+            loginButton.disabled = false;
+            loginButton.innerHTML = 'Sign in <span aria-hidden="true">↗</span>';
+            startCamera();
+          })
+          .catch(function (error) {
+            loginMessage.textContent = error.message || 'Unable to sign in. Try again.';
+            loginButton.disabled = false;
+            loginButton.innerHTML = 'Sign in <span aria-hidden="true">↗</span>';
+          });
+      });
+
+      async function startCamera() {
+        stopCamera();
+        scanBusy = false;
+        setFeedback('Requesting camera access…');
+        cameraHint.textContent = 'Allow camera access to scan a membership QR';
+        cameraHint.classList.remove('no-camera');
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('This browser cannot open a camera. Use a recent browser over HTTPS.');
+          }
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          });
+          camera.srcObject = mediaStream;
+          await camera.play();
+          cameraReady = true;
+          if ('BarcodeDetector' in window) {
+            try {
+              detector = new BarcodeDetector({ formats: ['qr_code'] });
+              cameraHint.textContent = 'Position the QR code inside the frame';
+              setFeedback('Ready · QR codes are detected automatically');
+              scanFrame();
+            } catch (error) {
+              detector = null;
+              cameraHint.textContent = 'Camera preview is active';
+              setFeedback('Live QR detection is unavailable in this browser. Enter the ID below to continue.', true);
+            }
+          } else {
+            detector = null;
+            cameraHint.textContent = 'Camera preview is active';
+            setFeedback('This browser does not support live QR detection. Enter the ID below to continue.', true);
+          }
+        } catch (error) {
+          cameraReady = false;
+          cameraHint.classList.add('no-camera');
+          cameraHint.innerHTML = '<svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="3" y="7" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m19 12 6-3v10l-6-3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 13h6M11 10v6" stroke="currentColor" stroke-width="1.3"/></svg><span>Camera unavailable</span>';
+          setFeedback(error.message || 'Camera access was blocked. Check browser permissions and use the manual ID option.', true);
+        }
+      }
+
+      async function scanFrame() {
+        if (!detector || scanBusy) return;
+        if (!frameBusy && camera.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          frameBusy = true;
+          try {
+            const codes = await detector.detect(camera);
+            if (codes.length && codes[0].rawValue) {
+              setFeedback('QR detected · saving attendance…');
+              submitMembershipId(codes[0].rawValue);
+            }
+          } catch (error) {
+            // The next camera frame may be readable even if a single frame fails.
+          } finally {
+            frameBusy = false;
+          }
+        }
+        if (detector && !scanBusy) animationId = requestAnimationFrame(scanFrame);
+      }
+
+      document.getElementById('manualForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const input = document.getElementById('manualId');
+        if (!input.value.trim()) return;
+        submitMembershipId(input.value.trim());
+      });
+
+      function submitMembershipId(value) {
+        if (scanBusy) return;
+        scanBusy = true;
+        setFeedback('Checking member and saving attendance…');
+        sendRequest('recordScan', { token: sessionToken, membershipId: value })
+          .then(function (member) {
+            document.getElementById('memberName').textContent = member.name;
+            document.getElementById('memberId').textContent = member.membershipId;
+            document.getElementById('memberJoined').textContent = member.joinedOn;
+            document.getElementById('memberStatus').textContent = member.status;
+            document.getElementById('manualId').value = '';
+            memberModal.hidden = false;
+            document.getElementById('doneButton').focus();
+          })
+          .catch(function (error) {
+            scanBusy = false;
+            document.getElementById('scanErrorMessage').textContent = error.message || 'Unable to record attendance.';
+            errorModal.hidden = false;
+            document.getElementById('errorDoneButton').focus();
+            if (String(error.message || '').toLowerCase().includes('session expired')) signOut();
+          });
+      }
+
+      function setFeedback(message, isError) {
+        feedback.textContent = message;
+        feedback.classList.toggle('error', Boolean(isError));
+      }
+
+      function closeMemberCard() {
+        memberModal.hidden = true;
+        scanBusy = false;
+        if (detector) {
+          setFeedback('Ready · QR codes are detected automatically');
+          scanFrame();
+        } else if (cameraReady) {
+          setFeedback('Camera preview is active. Enter the ID below to continue.', true);
+          document.getElementById('manualId').focus();
+        } else {
+          startCamera();
+        }
+      }
+
+      document.getElementById('doneButton').addEventListener('click', closeMemberCard);
+      document.getElementById('errorDoneButton').addEventListener('click', function () {
+        errorModal.hidden = true;
+        if (sessionToken) {
+          scanBusy = false;
+          if (detector) scanFrame();
+          else document.getElementById('manualId').focus();
+        }
+      });
+
+      function stopCamera() {
+        if (animationId) cancelAnimationFrame(animationId);
+        animationId = 0;
+        detector = null;
+        cameraReady = false;
+        if (mediaStream) mediaStream.getTracks().forEach(function (track) { track.stop(); });
+        mediaStream = null;
+        camera.srcObject = null;
+      }
+
+      function signOut() {
+        const token = sessionToken;
+        sessionToken = '';
+        stopCamera();
+        scanBusy = false;
+        memberModal.hidden = true;
+        errorModal.hidden = true;
+        scannerView.hidden = true;
+        loginView.hidden = false;
+        loginMessage.textContent = '';
+        if (token) sendRequest('logout', { token: token }).catch(function () {});
+      }
+
+      document.getElementById('logoutButton').addEventListener('click', signOut);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          stopCamera();
+        } else if (sessionToken && memberModal.hidden && errorModal.hidden) {
+          startCamera();
+        }
+      });
+    </script>
+  </body>
+</html>
